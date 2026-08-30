@@ -7,9 +7,10 @@ const pg_1 = require("pg");
 const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
 const pool = new pg_1.Pool({
-    connectionString: process.env.DATABASE_URL || 'postgres://postgres:postgres@localhost:5432/ddos_db',
-});
-pool.on('connect', () => {
-    console.log('Connected to PostgreSQL Database');
+    user: process.env.DB_USER || 'postgres',
+    host: process.env.DB_HOST || 'localhost',
+    database: process.env.DB_NAME || 'ddos_db',
+    password: process.env.DB_PASSWORD || '2001',
+    port: parseInt(process.env.DB_PORT || '5432', 10),
 });
 exports.default = pool;

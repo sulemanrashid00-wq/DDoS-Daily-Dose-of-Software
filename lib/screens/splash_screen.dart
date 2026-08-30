@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import '../core/theme/app_theme.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -8,65 +10,41 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-
-  // ── Fade animations ──────────────────────────────────────────────────────
   late Animation<double> _logoFade;
-  late Animation<double> _taglineFade;
-
-  // ── Slide-up (vertical offset) animations ────────────────────────────────
   late Animation<Offset> _logoSlide;
+  late Animation<double> _glowPulse;
+  late Animation<double> _taglineFade;
   late Animation<Offset> _taglineSlide;
 
   @override
   void initState() {
     super.initState();
 
-    // Total controller duration covers the full stagger window.
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1900),
+      duration: const Duration(milliseconds: 2500),
     );
 
-    // ── Logo: 0 ms → 600 ms ──────────────────────────────────────────────
     _logoFade = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.00, 0.38, curve: Curves.easeOut),
-      ),
+      CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.4, curve: Curves.easeOut)),
     );
-    _logoSlide = Tween<Offset>(
-      begin: const Offset(0, 0.30),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.00, 0.38, curve: Curves.easeOut),
-      ),
+    _logoSlide = Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
+      CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.4, curve: Curves.easeOut)),
     );
-
-    // ── "Excelerate" tagline: 400 ms → 1100 ms ───────────────────────────
-    _taglineFade = Tween<double>(begin: 0.0, end: 0.65).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.21, 0.58, curve: Curves.easeOut),
-      ),
+    _glowPulse = Tween<double>(begin: 0.0, end: 20.0).animate(
+      CurvedAnimation(parent: _controller, curve: const Interval(0.3, 0.7, curve: Curves.easeInOut)),
     );
-    _taglineSlide = Tween<Offset>(
-      begin: const Offset(0, 0.30),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.21, 0.58, curve: Curves.easeOut),
-      ),
+    _taglineFade = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: const Interval(0.5, 0.8, curve: Curves.easeOut)),
+    );
+    _taglineSlide = Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
+      CurvedAnimation(parent: _controller, curve: const Interval(0.5, 0.8, curve: Curves.easeOut)),
     );
 
-    // Start the animation, then navigate after a comfortable hold.
     _controller.forward().then((_) {
-      Future.delayed(const Duration(milliseconds: 600), () async {
+      Future.delayed(const Duration(milliseconds: 800), () async {
         if (mounted) {
           final token = await AuthService.getToken();
           if (mounted) {
@@ -89,59 +67,86 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            // ── Center: logo + app name ─────────────────────────────────
-            Center(
+      backgroundColor: AppColors.background,
+      body: Stack(
+        children: [
+          // Ambient Glow Background
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: _glowPulse,
+              builder: (context, child) {
+                return Container(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment.center,
+                      radius: 1.5,
+                      colors: [
+                        AppColors.neonAmber.withValues(alpha: 0.15 + (_glowPulse.value / 100)),
+                        AppColors.background,
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          
+          SafeArea(
+            child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Logo
                   SlideTransition(
                     position: _logoSlide,
                     child: FadeTransition(
                       opacity: _logoFade,
-                      child: Image.asset(
-                        'assets/logo.png',
-                        height: 120,
-                        fit: BoxFit.contain,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.neonAmber.withValues(alpha: 0.5),
+                              blurRadius: 40,
+                              spreadRadius: 10,
+                            )
+                          ],
+                        ),
+                        child: Image.asset(
+                          'assets/logo.png',
+                          height: 140,
+                          fit: BoxFit.contain,
+                        ),
                       ),
                     ),
                   ),
-
+                  const SizedBox(height: 30),
+                  SlideTransition(
+                    position: _taglineSlide,
+                    child: FadeTransition(
+                      opacity: _taglineFade,
+                      child: Text(
+                        'EXCELERATE',
+                        style: GoogleFonts.outfit(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 8,
+                          color: AppColors.electricCyan,
+                          shadows: [
+                            Shadow(
+                              color: AppColors.electricCyan.withValues(alpha: 0.8),
+                              blurRadius: 12,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
-
-            // ── Bottom: "Excelerate" tagline ────────────────────────────
-            Positioned(
-              bottom: 40,
-              left: 0,
-              right: 0,
-              child: SlideTransition(
-                position: _taglineSlide,
-                child: FadeTransition(
-                  opacity: _taglineFade,
-                  child: Text(
-                    'Excelerate',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 3,
-                      color: colorScheme.onSurface,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

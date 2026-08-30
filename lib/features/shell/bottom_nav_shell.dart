@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -37,65 +38,61 @@ class _BottomNavShellState extends State<BottomNavShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _currentIndex, children: _screens),
-
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-
-        type: BottomNavigationBarType.fixed,
-
-        backgroundColor: AppColors.cardBackground,
-
-        selectedItemColor: AppColors.primaryOrange,
-
-        unselectedItemColor: AppColors.textSecondary,
-
-        showUnselectedLabels: true,
-
-        selectedLabelStyle: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
+      extendBody: true,
+      bottomNavigationBar: ClipRRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.canvas.withValues(alpha: 0.8),
+              border: Border(
+                top: BorderSide(
+                  color: AppColors.neonAmber.withValues(alpha: 0.3),
+                  width: 1,
+                ),
+              ),
+            ),
+            child: BottomNavigationBar(
+              currentIndex: _currentIndex,
+              onTap: (index) => setState(() => _currentIndex = index),
+              type: BottomNavigationBarType.fixed,
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              selectedItemColor: AppColors.neonAmber,
+              unselectedItemColor: AppColors.textSecondary.withValues(alpha: 0.5),
+              showUnselectedLabels: true,
+              selectedLabelStyle: AppTextStyles.caption.copyWith(color: AppColors.neonAmber, fontWeight: FontWeight.bold),
+              unselectedLabelStyle: AppTextStyles.caption,
+              items: [
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.dashboard_outlined),
+                  activeIcon: Icon(Icons.dashboard, shadows: [Shadow(color: AppColors.neonAmber, blurRadius: 10)]),
+                  label: 'Nexus',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.travel_explore_outlined),
+                  activeIcon: Icon(Icons.travel_explore, shadows: [Shadow(color: AppColors.neonAmber, blurRadius: 10)]),
+                  label: 'Explore',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.flash_on_outlined),
+                  activeIcon: Icon(Icons.flash_on, shadows: [Shadow(color: AppColors.neonAmber, blurRadius: 10)]),
+                  label: 'DDoS',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.auto_graph_outlined),
+                  activeIcon: Icon(Icons.auto_graph, shadows: [Shadow(color: AppColors.neonAmber, blurRadius: 10)]),
+                  label: 'Stats',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.person_outline),
+                  activeIcon: Icon(Icons.person, shadows: [Shadow(color: AppColors.neonAmber, blurRadius: 10)]),
+                  label: 'Profile',
+                ),
+              ],
+            ),
+          ),
         ),
-
-        unselectedLabelStyle: const TextStyle(fontSize: 11),
-
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
-            label: 'Home',
-            
-          ),
-
-          BottomNavigationBarItem(
-            icon: Icon(Icons.explore_outlined),
-            activeIcon: Icon(Icons.explore),
-            label: 'Explore',
-          ),
-
-          BottomNavigationBarItem(
-            icon: Icon(Icons.local_fire_department_outlined),
-            activeIcon: Icon(Icons.local_fire_department),
-            label: 'Daily Dose',
-          ),
-
-          BottomNavigationBarItem(
-            icon: Icon(Icons.bar_chart_outlined),
-            activeIcon: Icon(Icons.bar_chart),
-            label: 'Progress',
-          ),
-
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
       ),
     );
   }

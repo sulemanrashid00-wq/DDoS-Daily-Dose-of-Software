@@ -1,17 +1,9 @@
 // lib/services/auth_service.dart
-// SDD: lib/services/ — owns the full authentication flow:
-//   login / register API calls  +  secure token/user persistence.
-//
-// Circular-dependency note:
-//   DioClient imports AuthService (to read the JWT for the Bearer interceptor).
-//   AuthService therefore uses a private Dio instance for its own HTTP calls
-//   rather than importing DioClient. Login and register are pre-authentication
-//   requests that do not require the JWT interceptor, so this is correct.
-
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user.dart';
 import '../utils/constants.dart';
 
@@ -20,10 +12,6 @@ class AuthService {
   static const _tokenKey = 'jwt_token';
   static const _userKey = 'user_data';
 
-  // ── Private Dio for unauthenticated auth requests ─────────────────────────
-  // A minimal Dio instance used only for /auth/login and /auth/register.
-  // These endpoints do not require a JWT, so DioClient's Bearer interceptor
-  // is not needed and must not be used here (circular dependency).
   static final _authDio = Dio(
     BaseOptions(
       baseUrl: AppConstants.apiBaseUrl,
@@ -36,40 +24,44 @@ class AuthService {
     ),
   );
 
-  // ── Authentication API ─────────────────────────────────────────────────────
-
-  /// Authenticates the user via POST /auth/login.
-  /// T5 response: { token: "...", user: { id, email, name, role } }  (root level)
-  /// On success: saves JWT token and User to secure storage.
-  /// On failure: rethrows the DioException for the caller to handle.
   static Future<void> login(String email, String password) async {
-    final response = await _authDio.post<Map<String, dynamic>>(
-      '/auth/login',
-      data: {'email': email, 'password': password},
-    );
-    await _persistLoginResponse(response);
-    debugPrint('[AuthService] Login successful.');
+    try {
+      final response = await _authDio.post<Map<String, dynamic>>(
+        '/auth/login',
+        data: {'email': email, 'password': password},
+      );
+      await _persistLoginResponse(response);
+      debugPrint('[AuthService] Login successful.');
+    } on DioException catch (e) {
+      debugPrint('[AuthService] Login DioException: ${e.response?.statusCode} - ${e.response?.data}');
+      rethrow;
+    } catch (e) {
+      debugPrint('[AuthService] Login Error: $e');
+      rethrow;
+    }
   }
 
-  /// Registers a new user via POST /auth/register.
-  /// T5 response: { id, email, name, role, createdAt }  — NO token returned.
-  /// Strategy: create account, then auto-call login() to obtain the JWT.
-  static Future<void> register(
-      String name, String email, String password) async {
-    // Step 1: Create account (T5 returns user info only, no token)
-    await _authDio.post<Map<String, dynamic>>(
-      '/auth/register',
-      data: {'name': name, 'email': email, 'password': password},
-    );
-    // Step 2: Immediately login to obtain and persist the JWT
-    await login(email, password);
-    debugPrint('[AuthService] Registration + auto-login successful.');
+  static Future<void> register(String name, String email, String password) async {
+    try {
+      final response = await _authDio.post<Map<String, dynamic>>(
+        '/auth/register',
+        data: {'name': name, 'email': email, 'password': password},
+      );
+      // Backend returns the token on register, so just persist it!
+      await _persistLoginResponse(response);
+      debugPrint('[AuthService] Registration successful.');
+    } on DioException catch (e) {
+      debugPrint('REGISTER ERROR DETAILS: ${e.toString()}');
+      debugPrint('Status Code: ${e.response?.statusCode}');
+      debugPrint('Response Data: ${e.response?.data}');
+      rethrow;
+    } catch (e) {
+      debugPrint('REGISTER ERROR DETAILS: ${e.toString()}');
+      rethrow;
+    }
   }
 
-  /// Persists JWT token and User from a T5 login response.
-  /// T5 contract: { token: String, user: { id, email, name, role } }  at root level.
-  static Future<void> _persistLoginResponse(
-      Response<Map<String, dynamic>> response) async {
+  static Future<void> _persistLoginResponse(Response<Map<String, dynamic>> response) async {
     final body = response.data;
     if (body == null) throw Exception('Unexpected server response.');
 
@@ -82,22 +74,67 @@ class AuthService {
     }
   }
 
+  // ── Storage Fallback Helper ────────────────────────────────────────────────
+  
+  static Future<void> _writeSecureData(String key, String value) async {
+    if (kIsWeb) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(key, value);
+    } else {
+      try {
+        await _storage.write(key: key, value: value);
+      } catch (e) {
+        debugPrint('[AuthService] _storage.write failed, falling back to SharedPreferences: $e');
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(key, value);
+      }
+    }
+  }
+
+  static Future<String?> _readSecureData(String key) async {
+    if (kIsWeb) {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString(key);
+    } else {
+      try {
+        return await _storage.read(key: key);
+      } catch (e) {
+        debugPrint('[AuthService] _storage.read failed, falling back to SharedPreferences: $e');
+        final prefs = await SharedPreferences.getInstance();
+        return prefs.getString(key);
+      }
+    }
+  }
+
+  static Future<void> _deleteSecureData(String key) async {
+    if (kIsWeb) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(key);
+    } else {
+      try {
+        await _storage.delete(key: key);
+      } catch (e) {
+        debugPrint('[AuthService] _storage.delete failed, falling back to SharedPreferences: $e');
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove(key);
+      }
+    }
+  }
+
   // ── JWT Token ─────────────────────────────────────────────────────────────
 
-  /// Saves the JWT token securely.
   static Future<void> saveToken(String token) async {
     try {
-      await _storage.write(key: _tokenKey, value: token);
+      await _writeSecureData(_tokenKey, token);
       debugPrint('[AuthService] Token saved successfully.');
     } catch (e, stackTrace) {
       debugPrint('[AuthService] Error saving token: $e\n$stackTrace');
     }
   }
 
-  /// Returns the saved JWT token, or null if not found.
   static Future<String?> getToken() async {
     try {
-      final token = await _storage.read(key: _tokenKey);
+      final token = await _readSecureData(_tokenKey);
       debugPrint('[AuthService] Token read: ${token != null ? 'Found' : 'Not found'}');
       return token;
     } catch (e, stackTrace) {
@@ -106,17 +143,15 @@ class AuthService {
     }
   }
 
-  /// Deletes the JWT token only. Prefer [logout] for full sign-out.
   static Future<void> deleteToken() async {
     try {
-      await _storage.delete(key: _tokenKey);
+      await _deleteSecureData(_tokenKey);
       debugPrint('[AuthService] Token deleted successfully.');
     } catch (e, stackTrace) {
       debugPrint('[AuthService] Error deleting token: $e\n$stackTrace');
     }
   }
 
-  /// Returns true if a non-empty JWT token is stored.
   static Future<bool> isLoggedIn() async {
     try {
       final token = await getToken();
@@ -129,53 +164,40 @@ class AuthService {
     }
   }
 
-  /// Decodes the JWT payload to extract userId.
   static Future<String?> getUserId() async {
     try {
       final token = await getToken();
-      if (token == null || token.trim().isEmpty) {
-        debugPrint('[AuthService] No token found to extract userId.');
-        return null;
-      }
+      if (token == null || token.trim().isEmpty) return null;
 
       final parts = token.split('.');
-      if (parts.length != 3) {
-        debugPrint('[AuthService] Invalid JWT structure (parts: ${parts.length}).');
-        return null;
-      }
+      if (parts.length != 3) return null;
 
       final normalizedPayload = base64.normalize(parts[1]);
       final payloadString = utf8.decode(base64Url.decode(normalizedPayload));
       final Map<String, dynamic> payloadMap = jsonDecode(payloadString);
 
-      final userId = payloadMap['userId']?.toString() ??
+      return payloadMap['userId']?.toString() ??
           payloadMap['id']?.toString() ??
           payloadMap['sub']?.toString();
-
-      debugPrint('[AuthService] Extracted userId: $userId');
-      return userId;
-    } catch (e, stackTrace) {
-      debugPrint('[AuthService] Error decoding JWT: $e\n$stackTrace');
+    } catch (e) {
       return null;
     }
   }
 
   // ── User Data ─────────────────────────────────────────────────────────────
 
-  /// Persists the User object to secure storage as JSON.
   static Future<void> saveUser(User user) async {
     try {
-      await _storage.write(key: _userKey, value: jsonEncode(user.toJson()));
+      await _writeSecureData(_userKey, jsonEncode(user.toJson()));
       debugPrint('[AuthService] User saved: ${user.email}');
     } catch (e, stackTrace) {
       debugPrint('[AuthService] Error saving user: $e\n$stackTrace');
     }
   }
 
-  /// Returns the persisted User, or null if not found / parse fails.
   static Future<User?> getUser() async {
     try {
-      final data = await _storage.read(key: _userKey);
+      final data = await _readSecureData(_userKey);
       if (data == null) return null;
       return User.fromJson(jsonDecode(data) as Map<String, dynamic>);
     } catch (e, stackTrace) {
@@ -184,10 +206,9 @@ class AuthService {
     }
   }
 
-  /// Removes the persisted user from secure storage.
   static Future<void> clearUser() async {
     try {
-      await _storage.delete(key: _userKey);
+      await _deleteSecureData(_userKey);
       debugPrint('[AuthService] User data cleared.');
     } catch (e, stackTrace) {
       debugPrint('[AuthService] Error clearing user: $e\n$stackTrace');
@@ -196,10 +217,9 @@ class AuthService {
 
   // ── Full Sign-Out ─────────────────────────────────────────────────────────
 
-  /// Clears both JWT token and persisted user data. Use for logout and 401.
   static Future<void> logout() async {
     await deleteToken();
     await clearUser();
-    debugPrint('[AuthService] Full logout complete — token and user data cleared.');
+    debugPrint('[AuthService] Full logout complete.');
   }
 }

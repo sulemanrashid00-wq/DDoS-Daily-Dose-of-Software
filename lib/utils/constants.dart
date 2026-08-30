@@ -17,8 +17,8 @@ class AppConstants {
   static final String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: kIsWeb
-        ? 'http://localhost:3000/api'
-        : (Platform.isAndroid ? 'http://10.0.2.2:3000/api' : 'http://localhost:3000/api'),
+        ? 'http://127.0.0.1:3000/api'
+        : (Platform.isAndroid ? 'http://10.0.2.2:3000/api' : 'http://127.0.0.1:3000/api'),
   );
 
   // PRIMARY COLORS (From Stitch Design System)

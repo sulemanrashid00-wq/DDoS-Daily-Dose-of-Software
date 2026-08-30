@@ -13,7 +13,7 @@ const authenticateToken = (req, res, next) => {
     }
     jsonwebtoken_1.default.verify(token, process.env.JWT_SECRET || 'super_secret_jwt_key_ddos_2026', (err, user) => {
         if (err) {
-            return res.status(403).json({ error: 'Invalid or expired token' });
+            return res.status(401).json({ error: 'Invalid or expired token' });
         }
         req.user = user;
         next();

@@ -15,6 +15,20 @@ class SocialService {
     }
   }
 
+  static Future<List<Comment>> getComments(String postId) async {
+    try {
+      final response = await _dioClient.get('/posts/$postId/comments');
+      final data = response.data is Map ? response.data['data'] : response.data;
+      if (data is List) {
+        return data.map((json) => Comment.fromJson(json)).toList();
+      }
+      return [];
+    } catch (e) {
+      debugPrint("❌ Get comments error: $e");
+      return [];
+    }
+  }
+
   static Future<bool> toggleLike(String postId, bool currentStatus) async {
     try {
       final response = await _dioClient.post('/posts/$postId/like');

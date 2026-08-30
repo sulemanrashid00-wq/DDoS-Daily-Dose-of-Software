@@ -10,6 +10,7 @@
     "seed:content": "ts-node src/db/seed-content.ts"
   },
   "dependencies": {
+    "@prisma/client": "^5.22.0",
     "bcrypt": "^5.1.1",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
@@ -24,6 +25,7 @@
     "@types/jsonwebtoken": "^9.0.3",
     "@types/node": "^20.8.2",
     "@types/pg": "^8.10.4",
+    "prisma": "^5.22.0",
     "ts-node": "^10.9.1",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.2.2"
