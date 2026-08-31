@@ -53,15 +53,24 @@ class _CodeSnippetBoxState extends State<CodeSnippetBox> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
+    final bool isLight = Theme.of(context).brightness == Brightness.light;
+    final Color secondary = isLight ? AppColors.lightTextSecondary : AppColors.textSecondary;
+    final Color success = isLight ? const Color(0xFF15803D) : AppColors.success;
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF0D0F17), // Ultra-deep obsidian base
+        color: isLight
+            ? const Color(0xFF0F172A).withValues(alpha: 0.04)
+            : const Color(0xFF0D0F17), // Ultra-deep obsidian base
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.divider, width: 1),
+        border: Border.all(
+          color: isLight ? AppColors.lightDivider : AppColors.divider,
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.5),
+            color: Colors.black.withValues(alpha: isLight ? 0.06 : 0.5),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -74,12 +83,16 @@ class _CodeSnippetBoxState extends State<CodeSnippetBox> with SingleTickerProvid
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: Colors.white.withValues(alpha: isLight ? 0.55 : 0.05),
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(11),
                 topRight: Radius.circular(11),
               ),
-              border: const Border(bottom: BorderSide(color: AppColors.divider)),
+              border: Border(
+                bottom: BorderSide(
+                  color: isLight ? AppColors.lightDivider : AppColors.divider,
+                ),
+              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -97,7 +110,7 @@ class _CodeSnippetBoxState extends State<CodeSnippetBox> with SingleTickerProvid
                       Text(
                         widget.language!.toUpperCase(),
                         style: AppTextStyles.caption.copyWith(
-                          color: AppColors.textSecondary,
+                          color: secondary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -115,13 +128,13 @@ class _CodeSnippetBoxState extends State<CodeSnippetBox> with SingleTickerProvid
                           Icon(
                             _isCopied ? Icons.check_circle_outline : Icons.copy_rounded,
                             size: 16,
-                            color: _isCopied ? AppColors.success : AppColors.textSecondary,
+                            color: _isCopied ? success : secondary,
                           ),
                           const SizedBox(width: 6),
                           Text(
                             _isCopied ? 'COPIED' : 'COPY',
                             style: AppTextStyles.caption.copyWith(
-                              color: _isCopied ? AppColors.success : AppColors.textSecondary,
+                              color: _isCopied ? success : secondary,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -140,7 +153,10 @@ class _CodeSnippetBoxState extends State<CodeSnippetBox> with SingleTickerProvid
             padding: const EdgeInsets.all(16),
             child: Text(
               widget.code,
-              style: AppTextStyles.code.copyWith(height: 1.5),
+              style: AppTextStyles.code.copyWith(
+                height: 1.5,
+                color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+              ),
             ),
           ),
         ],

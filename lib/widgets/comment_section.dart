@@ -74,31 +74,58 @@ class _CommentSectionState extends State<CommentSection> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isLight = Theme.of(context).brightness == Brightness.light;
+    final Color scaffold = isLight ? AppColors.lightBackground : AppColors.background;
+    final Color divider = isLight ? AppColors.lightDivider : AppColors.divider;
+    final Color secondary = isLight ? AppColors.lightTextSecondary : AppColors.textSecondary;
+    final Color accent = isLight ? AppColors.darkCyanOnLight : AppColors.electricCyan;
+
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.background.withValues(alpha: 0.95),
+        color: isLight
+            ? scaffold.withValues(alpha: 0.98)
+            : scaffold.withValues(alpha: 0.95),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(color: AppColors.neonAmber.withValues(alpha: 0.1), blurRadius: 20, spreadRadius: 5)
-        ],
+        boxShadow: isLight
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 20,
+                  spreadRadius: 5,
+                ),
+              ]
+            : [
+                BoxShadow(
+                  color: AppColors.neonAmber.withValues(alpha: 0.1),
+                  blurRadius: 20,
+                  spreadRadius: 5,
+                ),
+              ],
       ),
       child: Column(
         children: [
           const SizedBox(height: 12),
-          Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.textSecondary.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(2))),
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: secondary.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
           const SizedBox(height: 16),
           Text('Discussions', style: AppTextStyles.heading2),
-          const Divider(color: AppColors.divider, height: 32),
+          Divider(color: divider, height: 32),
           Expanded(
             child: isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.electricCyan))
+                ? Center(child: CircularProgressIndicator(color: accent))
                 : comments.isEmpty
                     ? Center(child: Text('Be the first to comment.', style: AppTextStyles.body))
                     : ListView.separated(
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                         itemCount: comments.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 16),
-                        itemBuilder: (_, index) {
+                        separatorBuilder: (context, index) => const SizedBox(height: 16),
+                        itemBuilder: (context, index) {
                           return CommentTile(
                             comment: comments[index],
                             currentUserId: 'current_user',
@@ -122,6 +149,12 @@ class _CommentSectionState extends State<CommentSection> {
   }
 
   Widget _buildInputArea() {
+    final bool isLight = Theme.of(context).brightness == Brightness.light;
+    final Color canvas = isLight ? AppColors.lightCard : AppColors.canvas;
+    final Color divider = isLight ? AppColors.lightDivider : AppColors.divider;
+    final Color secondary = isLight ? AppColors.lightTextSecondary : AppColors.textSecondary;
+    final Color accent = isLight ? AppColors.darkCyanOnLight : AppColors.electricCyan;
+
     return Container(
       padding: EdgeInsets.only(
         left: 20,
@@ -130,8 +163,8 @@ class _CommentSectionState extends State<CommentSection> {
         bottom: MediaQuery.of(context).viewInsets.bottom + 16,
       ),
       decoration: BoxDecoration(
-        color: AppColors.canvas,
-        border: Border(top: BorderSide(color: AppColors.divider)),
+        color: canvas,
+        border: Border(top: BorderSide(color: divider)),
       ),
       child: Row(
         children: [
@@ -141,9 +174,11 @@ class _CommentSectionState extends State<CommentSection> {
               style: AppTextStyles.bodyStrong,
               decoration: InputDecoration(
                 hintText: 'Add a glowing comment...',
-                hintStyle: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+                hintStyle: AppTextStyles.body.copyWith(color: secondary),
                 filled: true,
-                fillColor: Colors.black.withValues(alpha: 0.3),
+                fillColor: isLight
+                    ? AppColors.lightBackground
+                    : Colors.black.withValues(alpha: 0.3),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
@@ -151,7 +186,7 @@ class _CommentSectionState extends State<CommentSection> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
-                  borderSide: const BorderSide(color: AppColors.electricCyan, width: 1.5),
+                  borderSide: BorderSide(color: accent, width: 1.5),
                 ),
               ),
             ),
@@ -160,13 +195,13 @@ class _CommentSectionState extends State<CommentSection> {
           Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.electricCyan.withValues(alpha: 0.1),
-              boxShadow: [
-                BoxShadow(color: AppColors.electricCyan.withValues(alpha: 0.3), blurRadius: 10)
-              ],
+              color: accent.withValues(alpha: 0.1),
+              boxShadow: isLight
+                  ? []
+                  : [BoxShadow(color: accent.withValues(alpha: 0.3), blurRadius: 10)],
             ),
             child: IconButton(
-              icon: const Icon(Icons.send, color: AppColors.electricCyan),
+              icon: Icon(Icons.send, color: accent),
               onPressed: _submitComment,
             ),
           ),

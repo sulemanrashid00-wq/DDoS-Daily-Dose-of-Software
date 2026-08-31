@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_theme.dart';
 import '../models/progress_stats.dart';
 
 class RecommendedFeaturedCard extends StatelessWidget {
@@ -18,9 +17,16 @@ class RecommendedFeaturedCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.cardBackground,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.divider),
+          border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.2)),
+          boxShadow: [
+            BoxShadow(
+              color: Theme.of(context).primaryColor.withValues(alpha: 0.15),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -31,16 +37,19 @@ class RecommendedFeaturedCard extends StatelessWidget {
                 Container(
                   height: 140,
                   width: double.infinity,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Color(0xFFE8C9A8), Color(0xFFC1440E)],
+                      colors: [
+                        Theme.of(context).primaryColor.withValues(alpha: 0.6),
+                        Theme.of(context).colorScheme.secondary.withValues(alpha: 0.3),
+                      ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                   ),
                   child: const Icon(
                     Icons.apartment,
-                    color: Colors.white24,
+                    color: Colors.white54,
                     size: 72,
                   ),
                 ),
@@ -73,11 +82,11 @@ class RecommendedFeaturedCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(item.title, style: AppTextStyles.heading2),
+                  Text(item.title, style: Theme.of(context).textTheme.displayMedium),
                   const SizedBox(height: 6),
                   Text(
                     item.description,
-                    style: AppTextStyles.caption,
+                    style: Theme.of(context).textTheme.bodySmall,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -93,19 +102,19 @@ class RecommendedFeaturedCard extends StatelessWidget {
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.background,
+                              color: Theme.of(context).scaffoldBackgroundColor,
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: AppColors.divider),
+                              border: Border.all(color: Theme.of(context).dividerColor),
                             ),
-                            child: Text(t, style: AppTextStyles.caption),
+                            child: Text(t, style: Theme.of(context).textTheme.bodySmall),
                           ),
                         ),
                       ),
                       const Spacer(),
-                      const Icon(
+                      Icon(
                         Icons.arrow_forward,
                         size: 18,
-                        color: AppColors.primaryOrange,
+                        color: Theme.of(context).primaryColor,
                       ),
                     ],
                   ),
@@ -141,12 +150,12 @@ class RecommendedListItem extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: AppColors.accentPeach,
+                color: Theme.of(context).primaryColor.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.image_outlined,
-                color: AppColors.primaryOrange,
+                color: Theme.of(context).primaryColor,
                 size: 20,
               ),
             ),
@@ -156,16 +165,16 @@ class RecommendedListItem extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(item.title, style: AppTextStyles.body),
+                  Text(item.title, style: Theme.of(context).textTheme.bodyMedium),
                   const SizedBox(height: 2),
                   Text(
                     item.tag,
-                    style: AppTextStyles.caption,
+                    style: Theme.of(context).textTheme.bodySmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
-                  Text(item.readTimeLabel, style: AppTextStyles.caption),
+                  Text(item.readTimeLabel, style: Theme.of(context).textTheme.bodySmall),
                 ],
               ),
             ),

@@ -18,9 +18,9 @@ class SkillsMasterySection extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,13 +45,15 @@ class SkillsMasterySection extends StatelessWidget {
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.accentPeach,
+                      color: Theme.of(context).primaryColor.withValues(
+                        alpha: 0.12,
+                      ),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       s,
                       style: AppTextStyles.caption.copyWith(
-                        color: AppColors.primaryOrangeDark,
+                        color: Theme.of(context).primaryColor,
                       ),
                     ),
                   ),
@@ -86,9 +88,9 @@ class _SkillBar extends StatelessWidget {
           child: LinearProgressIndicator(
             value: skill.percent / 100,
             minHeight: 6,
-            backgroundColor: AppColors.divider,
-            valueColor: const AlwaysStoppedAnimation<Color>(
-              AppColors.primaryOrange,
+            backgroundColor: Theme.of(context).dividerColor,
+            valueColor: AlwaysStoppedAnimation<Color>(
+              Theme.of(context).primaryColor,
             ),
           ),
         ),

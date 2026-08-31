@@ -11,6 +11,7 @@ import '../widgets/empty_state.dart';
 
 import 'post_detail_screen.dart';
 import '../../../services/feed_service.dart';
+import '../../../widgets/app_drawer.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -134,8 +135,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      drawer: const AppDrawer(),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -154,12 +155,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
                   children: [
-                    const Text(
+                    Text(
                       'DDoS',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primaryOrangeDark,
+                        color: Theme.of(context).textTheme.titleLarge?.color,
                       ),
                     ),
 
@@ -198,7 +199,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         const SizedBox(width: 12),
 
-                        const Icon(Icons.menu, color: AppColors.textPrimary),
+                        Builder(
+                          builder: (context) => IconButton(
+                            icon: Icon(Icons.menu, color: Theme.of(context).iconTheme.color),
+                            onPressed: () => Scaffold.of(context).openDrawer(),
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -228,12 +234,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const Flexible(
+                      Flexible(
                         child: Text(
                           'Continue Learning',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.heading1,
+                          style: Theme.of(context).textTheme.displayLarge,
                         ),
                       ),
                       Flexible(
@@ -248,14 +254,20 @@ class _HomeScreenState extends State<HomeScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTextStyles.caption.copyWith(
-                                    color: AppColors.primaryOrange,
+                                    color: Theme.of(context).brightness ==
+                                            Brightness.light
+                                        ? AppColors.darkAccentOnLight
+                                        : AppColors.primaryOrange,
                                   ),
                                 ),
                               ),
-                              const Icon(
+                              Icon(
                                 Icons.chevron_right,
                                 size: 16,
-                                color: AppColors.primaryOrange,
+                                color: Theme.of(context).brightness ==
+                                        Brightness.light
+                                    ? AppColors.darkAccentOnLight
+                                    : AppColors.primaryOrange,
                               ),
                             ],
                           ),
@@ -282,7 +294,22 @@ class _HomeScreenState extends State<HomeScreen> {
                         return ContinueLearningCard(
                           item: _continueLearning[index],
 
-                          onResume: () {},
+                          onResume: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => PostDetailScreen(
+                                  post: SeriesPost(
+                                    id: _continueLearning[index].title,
+                                    seriesTitle: 'Ongoing Series',
+                                    postTitle: _continueLearning[index].title,
+                                    readTimeLabel: '5 min',
+                                    difficultyLabel: 'Intermediate',
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
                         );
                       },
                     ),
@@ -294,9 +321,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 // ==================================================
                 // RECOMMENDED FOR YOU
                 // ==================================================
-                const Text(
+                Text(
                   'Recommended for You',
-                  style: AppTextStyles.heading1,
+                  style: Theme.of(context).textTheme.displayLarge,
                 ),
 
                 const SizedBox(height: 12),

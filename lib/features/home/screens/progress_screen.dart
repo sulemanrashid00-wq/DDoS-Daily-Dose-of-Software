@@ -7,6 +7,7 @@ import '../widgets/weekly_activity_chart.dart';
 import '../widgets/progress_stat_card.dart';
 import '../widgets/skills_mastery_section.dart';
 import '../widgets/recent_achievements_section.dart';
+import '../../../widgets/app_drawer.dart';
 
 class ProgressScreen extends StatefulWidget {
   const ProgressScreen({super.key});
@@ -36,7 +37,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      drawer: const AppDrawer(),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -52,32 +54,37 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(
-                          Icons.menu,
-                          size: 24,
-                          color: AppColors.textPrimary,
-                        ),
-                        const SizedBox(width: 10),
-                        const Text(
-                          'DDoS',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primaryOrangeDark,
+                        Builder(
+                          builder: (context) => IconButton(
+                            icon: Icon(Icons.menu, color: Theme.of(context).iconTheme.color),
+                            onPressed: () => Scaffold.of(context).openDrawer(),
                           ),
                         ),
+                        const SizedBox(width: 10),
+                         Text(
+                           'DDoS',
+                           style: TextStyle(
+                             fontSize: 18,
+                             fontWeight: FontWeight.w800,
+                             color: Theme.of(context).textTheme.titleLarge?.color,
+                           ),
+                         ),
                       ],
                     ),
                     Container(
                       width: 38,
                       height: 38,
-                      decoration: const BoxDecoration(
-                        color: AppColors.accentPeach,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).brightness == Brightness.light
+                            ? AppColors.lightAccent.withValues(alpha: 0.12)
+                            : AppColors.accentPeach,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.local_fire_department_outlined,
-                        color: AppColors.primaryOrange,
+                        color: Theme.of(context).brightness == Brightness.light
+                            ? AppColors.lightAccent
+                            : AppColors.primaryOrange,
                         size: 21,
                       ),
                     ),
@@ -89,7 +96,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 // -------------------------------------------------
                 // TITLE
                 // -------------------------------------------------
-                const Text('My Progress', style: AppTextStyles.heading1),
+                Text('My Progress', style: Theme.of(context).textTheme.displayLarge),
 
                 const SizedBox(height: 4),
 

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_theme.dart';
 import '../models/progress_stats.dart';
 
 class TodayDoseCard extends StatelessWidget {
@@ -13,9 +12,16 @@ class TodayDoseCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: Theme.of(context).dividerColor),
+        boxShadow: [
+          BoxShadow(
+            color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+            blurRadius: 15,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -28,13 +34,13 @@ class TodayDoseCard extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.accentPeach,
+                  color: Theme.of(context).primaryColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   "Today's Dose",
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.primaryOrangeDark,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).primaryColor,
                   ),
                 ),
               ),
@@ -43,30 +49,31 @@ class TodayDoseCard extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             post.seriesTitle.toUpperCase(),
-            style: AppTextStyles.caption.copyWith(
-              color: AppColors.primaryOrange,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).primaryColor,
+              letterSpacing: 1.2,
             ),
           ),
           const SizedBox(height: 6),
-          Text(post.postTitle, style: AppTextStyles.heading1),
+          Text(post.postTitle, style: Theme.of(context).textTheme.displayLarge),
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.timer_outlined,
                 size: 14,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).textTheme.bodySmall?.color,
               ),
               const SizedBox(width: 4),
-              Text(post.readTimeLabel, style: AppTextStyles.caption),
+              Text(post.readTimeLabel, style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(width: 12),
-              const Icon(
+              Icon(
                 Icons.bar_chart,
                 size: 14,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).textTheme.bodySmall?.color,
               ),
               const SizedBox(width: 4),
-              Text(post.difficultyLabel, style: AppTextStyles.caption),
+              Text(post.difficultyLabel, style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
           const SizedBox(height: 16),
@@ -75,8 +82,8 @@ class TodayDoseCard extends StatelessWidget {
             child: ElevatedButton(
               onPressed: onStart,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryOrange,
-                foregroundColor: Colors.white,
+                backgroundColor: Theme.of(context).primaryColor,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),

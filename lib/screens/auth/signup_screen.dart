@@ -4,6 +4,7 @@ import '../../services/auth_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/glow_button.dart';
+import '../../models/user.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -51,12 +52,12 @@ class _SignupScreenState extends State<SignupScreen> {
           Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
         }
       } on DioException catch (e) {
-        print('REGISTER ERROR DETAILS: ${e.toString()}');
-        print('Status Code: ${e.response?.statusCode}');
-        print('Response Data: ${e.response?.data}');
+        debugPrint('REGISTER ERROR DETAILS: ${e.toString()}');
+        debugPrint('Status Code: ${e.response?.statusCode}');
+        debugPrint('Response Data: ${e.response?.data}');
         if (mounted) _showErrorSnackBar(_extractDioError(e));
       } catch (e) {
-        print('REGISTER ERROR DETAILS: ${e.toString()}');
+        debugPrint('REGISTER ERROR DETAILS: ${e.toString()}');
         if (mounted) _showErrorSnackBar(e.toString());
       } finally {
         if (mounted) setState(() => _isLoading = false);
@@ -278,6 +279,30 @@ class _SignupScreenState extends State<SignupScreen> {
                             text: 'ESTABLISH LINK',
                             isLoading: _isLoading,
                             onPressed: _signup,
+                          ),
+                          const SizedBox(height: 16),
+                          OutlinedButton(
+                            onPressed: _isLoading ? null : () async {
+                              setState(() => _isLoading = true);
+                              await AuthService.saveToken('demo_token_12345');
+                              await AuthService.saveUser(const User(
+                                id: 'demo',
+                                name: 'Demo User',
+                                email: 'demo@ddos.app',
+                                role: 'USER',
+                              ));
+                              if (context.mounted) Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
+                            },
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.electricCyan,
+                              side: const BorderSide(color: AppColors.electricCyan, width: 1.5),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            ),
+                            child: Text(
+                              'INITIALIZE DEMO ACCOUNT',
+                              style: AppTextStyles.bodyStrong.copyWith(letterSpacing: 1.5),
+                            ),
                           ),
                           const SizedBox(height: 24),
                           

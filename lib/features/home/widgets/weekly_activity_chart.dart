@@ -15,9 +15,9 @@ class WeeklyActivityChart extends StatelessWidget {
       height: 165,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,8 +33,8 @@ class WeeklyActivityChart extends StatelessWidget {
                   Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primaryOrange,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primary,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -64,8 +64,8 @@ class WeeklyActivityChart extends StatelessWidget {
                       height: 60,
                       decoration: BoxDecoration(
                         color: active
-                            ? AppColors.primaryOrange
-                            : AppColors.divider,
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).dividerColor,
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),

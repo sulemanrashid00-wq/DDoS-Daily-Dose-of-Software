@@ -24,8 +24,14 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveGlow = glowColor ?? AppColors.electricCyan;
-    
+    final bool isLight = Theme.of(context).brightness == Brightness.light;
+    final Color onBg = isLight ? AppColors.lightTextPrimary : AppColors.textPrimary;
+    final Color secondary = isLight ? AppColors.lightTextSecondary : AppColors.textSecondary;
+    final Color accent = isLight ? AppColors.darkCyanOnLight : AppColors.electricCyan;
+    final Color borderColor = isLight ? AppColors.lightDivider : AppColors.divider;
+
+    final effectiveGlow = glowColor ?? accent;
+
     return Container(
       margin: margin,
       decoration: BoxDecoration(
@@ -33,13 +39,13 @@ class GlassCard extends StatelessWidget {
         boxShadow: [
           if (enableGlow)
             BoxShadow(
-              color: effectiveGlow.withValues(alpha: 0.2),
+              color: effectiveGlow.withValues(alpha: isLight ? 0.16 : 0.2),
               blurRadius: 32,
               spreadRadius: 4,
             )
           else
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.4),
+              color: Colors.black.withValues(alpha: isLight ? 0.08 : 0.4),
               blurRadius: 24,
               spreadRadius: -2,
             ),
@@ -57,8 +63,8 @@ class GlassCard extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Colors.white.withValues(alpha: 0.3),
-                  Colors.white.withValues(alpha: 0.02),
+                  (isLight ? Colors.white : Colors.white).withValues(alpha: isLight ? 0.9 : 0.3),
+                  (isLight ? Colors.white : Colors.white).withValues(alpha: isLight ? 0.6 : 0.02),
                   effectiveGlow.withValues(alpha: enableGlow ? 0.5 : 0.1),
                 ],
               ),
@@ -67,17 +73,27 @@ class GlassCard extends StatelessWidget {
               padding: padding ?? const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(borderRadius - 1),
-                color: AppColors.background.withValues(alpha: 0.5),
+                color: (isLight ? AppColors.lightCard : AppColors.background).withValues(alpha: isLight ? 0.97 : 0.5),
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withValues(alpha: 0.08),
-                    Colors.white.withValues(alpha: 0.02),
+                    Colors.white.withValues(alpha: isLight ? 0.0 : 0.08),
+                    Colors.white.withValues(alpha: isLight ? 0.0 : 0.02),
                   ],
                 ),
               ),
-              child: child,
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  dividerColor: borderColor,
+                  textTheme: Theme.of(context).textTheme.copyWith(
+                        bodyLarge: Theme.of(context).textTheme.bodyLarge?.copyWith(color: onBg),
+                        bodyMedium: Theme.of(context).textTheme.bodyMedium?.copyWith(color: onBg),
+                        bodySmall: Theme.of(context).textTheme.bodySmall?.copyWith(color: secondary),
+                      ),
+                ),
+                child: child,
+              ),
             ),
           ),
         ),

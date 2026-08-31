@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_theme.dart';
 import '../models/progress_stats.dart';
 
 class ContinueLearningCard extends StatelessWidget {
@@ -20,9 +19,9 @@ class ContinueLearningCard extends StatelessWidget {
         width: 168,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.cardBackground,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.divider),
+          border: Border.all(color: Theme.of(context).dividerColor),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,19 +33,19 @@ class ContinueLearningCard extends StatelessWidget {
                   width: 28,
                   height: 28,
                   decoration: BoxDecoration(
-                    color: AppColors.accentPeach,
+                    color: Theme.of(context).primaryColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.menu_book_outlined,
                     size: 15,
-                    color: AppColors.primaryOrange,
+                    color: Theme.of(context).primaryColor,
                   ),
                 ),
                 Text(
                   '${item.progressPercent}% done',
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.primaryOrange,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).primaryColor,
                     fontSize: 11,
                   ),
                 ),
@@ -55,7 +54,7 @@ class ContinueLearningCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               item.title,
-              style: AppTextStyles.heading2.copyWith(fontSize: 14),
+              style: Theme.of(context).textTheme.displayMedium?.copyWith(fontSize: 14),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -65,16 +64,16 @@ class ContinueLearningCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: item.progressPercent / 100,
                 minHeight: 5,
-                backgroundColor: AppColors.divider,
-                valueColor: const AlwaysStoppedAnimation<Color>(
-                  AppColors.primaryOrange,
+                backgroundColor: Theme.of(context).dividerColor,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  Theme.of(context).primaryColor,
                 ),
               ),
             ),
             const SizedBox(height: 8),
             Text(
               item.description,
-              style: AppTextStyles.caption.copyWith(fontSize: 11),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

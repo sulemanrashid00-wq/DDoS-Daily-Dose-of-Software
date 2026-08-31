@@ -9,6 +9,8 @@ class DailyPostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color secondaryText =
+        Theme.of(context).textTheme.bodySmall?.color ?? Colors.grey;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
@@ -17,9 +19,9 @@ class DailyPostCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          color: AppColors.cardBackground,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.divider),
+          border: Border.all(color: Theme.of(context).dividerColor),
         ),
         child: Row(
           children: [
@@ -30,7 +32,7 @@ class DailyPostCard extends StatelessWidget {
                   Text(
                     post.seriesTitle.toUpperCase(),
                     style: AppTextStyles.caption.copyWith(
-                      color: AppColors.primaryOrange,
+                      color: Theme.of(context).primaryColor,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -38,10 +40,10 @@ class DailyPostCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.timer_outlined,
                         size: 14,
-                        color: AppColors.textSecondary,
+                        color: secondaryText,
                       ),
                       const SizedBox(width: 4),
                       Text(post.readTimeLabel, style: AppTextStyles.caption),
@@ -58,10 +60,10 @@ class DailyPostCard extends StatelessWidget {
             if (post.isRead)
               const Icon(Icons.check_circle, color: AppColors.success, size: 20)
             else
-              const Icon(
+              Icon(
                 Icons.arrow_forward_ios,
                 size: 14,
-                color: AppColors.textSecondary,
+                color: secondaryText,
               ),
           ],
         ),

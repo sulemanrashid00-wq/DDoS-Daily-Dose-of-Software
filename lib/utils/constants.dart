@@ -1,5 +1,3 @@
-import 'dart:io' show Platform;
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 class AppConstants {
@@ -14,11 +12,9 @@ class AppConstants {
   // - Web: http://localhost:3000/api
   // - Android emulator: http://10.0.2.2:3000/api
   // - Physical device / other machines: use a LAN IP via --dart-define
-  static final String apiBaseUrl = String.fromEnvironment(
+  static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: kIsWeb
-        ? 'http://127.0.0.1:3000/api'
-        : (Platform.isAndroid ? 'http://10.0.2.2:3000/api' : 'http://127.0.0.1:3000/api'),
+    defaultValue: 'http://127.0.0.1:3000/api',
   );
 
   // PRIMARY COLORS (From Stitch Design System)

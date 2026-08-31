@@ -71,7 +71,13 @@ class _GlowButtonState extends State<GlowButton> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    final effectiveGlowColor = widget.glowColor ?? AppColors.neonAmber;
+    final bool isLight = Theme.of(context).brightness == Brightness.light;
+    final Color effectiveGlowColor =
+        widget.glowColor ?? (isLight ? AppColors.lightAccent : AppColors.neonAmber);
+    final Color gradientStart =
+        isLight ? AppColors.lightAccent : AppColors.neonAmber;
+    final Color gradientEnd =
+        isLight ? AppColors.lightAccentBright : AppColors.neonGold;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
@@ -91,8 +97,8 @@ class _GlowButtonState extends State<GlowButton> with SingleTickerProviderStateM
               borderRadius: BorderRadius.circular(16),
               gradient: LinearGradient(
                 colors: [
-                  AppColors.neonAmber.withValues(alpha: _isPressed ? 0.8 : 1.0),
-                  AppColors.neonGold.withValues(alpha: _isPressed ? 0.8 : 1.0),
+                  gradientStart.withValues(alpha: _isPressed ? 0.8 : 1.0),
+                  gradientEnd.withValues(alpha: _isPressed ? 0.8 : 1.0),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,

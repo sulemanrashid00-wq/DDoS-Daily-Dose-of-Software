@@ -49,6 +49,10 @@ class _LikeButtonState extends State<LikeButton> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
+    final bool isLight = Theme.of(context).brightness == Brightness.light;
+    final Color neon = isLight ? AppColors.lightAccent : AppColors.neonAmber;
+    final Color secondary = isLight ? AppColors.lightTextSecondary : AppColors.textSecondary;
+
     return GestureDetector(
       onTap: _toggleLike,
       behavior: HitTestBehavior.opaque,
@@ -62,17 +66,17 @@ class _LikeButtonState extends State<LikeButton> with SingleTickerProviderStateM
               children: [
                 Icon(
                   isLiked ? Icons.local_fire_department : Icons.local_fire_department_outlined,
-                  color: isLiked ? AppColors.neonAmber : AppColors.textSecondary,
+                  color: isLiked ? neon : secondary,
                   size: 24,
                   shadows: isLiked
-                      ? [BoxShadow(color: AppColors.neonAmber.withValues(alpha: 0.5), blurRadius: 12)]
+                      ? [BoxShadow(color: neon.withValues(alpha: 0.5), blurRadius: 12)]
                       : [],
                 ),
                 const SizedBox(width: 6),
                 Text(
                   '$count',
                   style: AppTextStyles.bodyStrong.copyWith(
-                    color: isLiked ? AppColors.neonAmber : AppColors.textSecondary,
+                    color: isLiked ? neon : secondary,
                   ),
                 ),
               ],
@@ -83,6 +87,22 @@ class _LikeButtonState extends State<LikeButton> with SingleTickerProviderStateM
     );
   }
 }
+
+/// Theme-aware accent resolvers shared with [EngagementBar].
+Color likeActiveColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.light
+        ? AppColors.lightAccent
+        : AppColors.neonAmber;
+
+Color likeInactiveColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.light
+        ? AppColors.lightTextSecondary
+        : AppColors.textSecondary;
+
+Color bookmarkActiveColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.light
+        ? AppColors.darkCyanOnLight
+        : AppColors.electricCyan;
 
 class BookmarkButton extends StatefulWidget {
   const BookmarkButton({super.key});
@@ -101,9 +121,7 @@ class _BookmarkButtonState extends State<BookmarkButton> {
       SnackBar(
         content: Text(
           isSaved ? 'Saved to Bookmarks' : 'Removed from Bookmarks',
-          style: AppTextStyles.body.copyWith(color: Colors.white),
         ),
-        backgroundColor: AppColors.canvas,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -112,12 +130,13 @@ class _BookmarkButtonState extends State<BookmarkButton> {
 
   @override
   Widget build(BuildContext context) {
+    final Color active = bookmarkActiveColor(context);
     return IconButton(
       icon: Icon(
         isSaved ? Icons.bookmark : Icons.bookmark_outline,
-        color: isSaved ? AppColors.electricCyan : AppColors.textSecondary,
+        color: isSaved ? active : likeInactiveColor(context),
         shadows: isSaved
-            ? [BoxShadow(color: AppColors.electricCyan.withValues(alpha: 0.5), blurRadius: 12)]
+            ? [BoxShadow(color: active.withValues(alpha: 0.5), blurRadius: 12)]
             : [],
       ),
       onPressed: _toggleSave,

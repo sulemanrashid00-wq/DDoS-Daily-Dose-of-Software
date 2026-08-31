@@ -33,7 +33,7 @@ class _CitationCardState extends State<CitationCard> {
           // Typically launchUrl(Uri.parse(widget.url))
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Opening source: ${widget.url}', style: AppTextStyles.body.copyWith(color: Colors.white)),
+              content: Text('Opening source: ${widget.url}'),
               backgroundColor: AppColors.success,
             ),
           );

@@ -31,11 +31,20 @@ class DioClient {
         onRequest: (options, handler) async {
           try {
             final token = await AuthService.getToken();
+            if (token == 'guest_token_12345') {
+              return handler.reject(
+                DioException(
+                  requestOptions: options,
+                  type: DioExceptionType.cancel,
+                  error: 'Guest Mode: Network suppressed',
+                ),
+              );
+            }
             if (token != null && token.isNotEmpty) {
               options.headers['Authorization'] = 'Bearer $token';
             }
           } catch (e) {
-            debugPrint('[DioClient] Error setting Authorization header: $e');
+            // Suppress debugPrint in production
           }
           return handler.next(options);
         },

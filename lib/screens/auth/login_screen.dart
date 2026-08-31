@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/glow_button.dart';
 import '../../models/user.dart';
+import 'signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -50,12 +51,12 @@ class _LoginScreenState extends State<LoginScreen> {
         );
         if (mounted) Navigator.pushReplacementNamed(context, '/home');
       } on DioException catch (e) {
-        print('LOGIN ERROR DETAILS: ${e.toString()}');
-        print('Status Code: ${e.response?.statusCode}');
-        print('Response Data: ${e.response?.data}');
+        debugPrint('LOGIN ERROR DETAILS: ${e.toString()}');
+        debugPrint('Status Code: ${e.response?.statusCode}');
+        debugPrint('Response Data: ${e.response?.data}');
         if (mounted) _showErrorSnackBar(_extractDioError(e), isConnectionError: e.type == DioExceptionType.connectionError);
       } catch (e) {
-        print('LOGIN ERROR DETAILS: ${e.toString()}');
+        debugPrint('LOGIN ERROR DETAILS: ${e.toString()}');
         if (mounted) _showErrorSnackBar(e.toString());
       } finally {
         if (mounted) setState(() => _isLoading = false);
@@ -283,7 +284,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             children: [
                               Text("Unregistered? ", style: AppTextStyles.body),
                               TextButton(
-                                onPressed: _isLoading ? null : () => Navigator.pushNamed(context, '/signup'),
+                                onPressed: _isLoading ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SignupScreen())),
                                 child: Text(
                                   'CREATE ACCOUNT',
                                   style: AppTextStyles.bodyStrong.copyWith(

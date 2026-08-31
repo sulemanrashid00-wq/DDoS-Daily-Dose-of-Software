@@ -11,22 +11,33 @@ class StreakBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 24),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFF6B00), Color(0xFFFF8800)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFFF6B00).withValues(alpha: 0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: Colors.white24),
       ),
       child: Column(
         children: [
           Container(
             width: 56,
             height: 56,
-            decoration: const BoxDecoration(
-              color: AppColors.accentPeach,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.local_fire_department,
-              color: AppColors.primaryOrange,
+              color: Colors.white,
               size: 30,
             ),
           ),
@@ -36,14 +47,14 @@ class StreakBanner extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppTextStyles.heading1.copyWith(
               fontSize: 24,
-              color: AppColors.primaryOrangeDark,
+              color: Colors.white,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             "You're in the flow. Keep the momentum going to solidify your software architectural foundations.",
             textAlign: TextAlign.center,
-            style: AppTextStyles.caption,
+            style: AppTextStyles.caption.copyWith(color: Colors.white.withValues(alpha: 0.9)),
           ),
           const SizedBox(height: 16),
           Row(
@@ -56,7 +67,7 @@ class StreakBanner extends StatelessWidget {
                   width: 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: active ? AppColors.primaryOrange : AppColors.divider,
+                    color: active ? Colors.white : Colors.white.withValues(alpha: 0.3),
                     shape: BoxShape.circle,
                   ),
                 ),

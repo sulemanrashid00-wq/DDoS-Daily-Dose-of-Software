@@ -30,14 +30,14 @@ class DownloadOfflineScreen extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(24),
-              decoration: const BoxDecoration(
-                color: Color(0xFFE9E8E7),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.download_for_offline_outlined,
                 size: 56,
-                color: AppConstants.primaryThemeColor,
+                color: Theme.of(context).primaryColor,
               ),
             ),
             const SizedBox(height: 24),

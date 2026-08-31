@@ -54,6 +54,10 @@ dependencies:
   flutter_markdown_plus: ^1.0.12
   google_fonts: ^8.2.1
   markdown: ^7.3.1
+  flutter_tts: ^4.2.5
+
+  # Modern web interop (Web Speech Synthesis fallback for TTS)
+  web: ^1.1.0
 
 dev_dependencies:
   flutter_test:

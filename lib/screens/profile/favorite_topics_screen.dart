@@ -31,13 +31,13 @@ class FavoriteTopicsScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: const Color(0xFFE9E8E7),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.star_outline,
                 size: 56,
-                color: AppConstants.primaryThemeColor,
+                color: Theme.of(context).primaryColor,
               ),
             ),
             const SizedBox(height: 24),

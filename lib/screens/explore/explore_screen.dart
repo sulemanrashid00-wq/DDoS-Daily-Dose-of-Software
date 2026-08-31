@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import '../../utils/constants.dart';
 import '../../models/series.dart';
 import '../../models/repost.dart';
 import '../../services/feed_service.dart';
+import '../../widgets/app_drawer.dart';
+
+import '../../features/home/screens/post_detail_screen.dart';
+import '../../features/home/models/progress_stats.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -39,6 +42,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
   bool _isLoadingCommunity = true;
   String? _communityError;
   List<Repost> _communityPosts = [];
+  final Set<int> _likedPosts = {};
+  final Set<int> _bookmarkedPosts = {};
 
   @override
   void initState() {
@@ -189,7 +194,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
         behavior: HitTestBehavior.translucent,
         onTap: _dismissKeyboard,
         child: Scaffold(
-          backgroundColor: AppConstants.backgroundCanvas,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          drawer: const AppDrawer(),
           body: SafeArea(
             child: Column(
               children: [
@@ -219,20 +225,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
       decoration: BoxDecoration(
-        color: AppConstants.cardSurface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: AppConstants.secondaryColor.withValues(alpha: 0.1),
+          color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
         ),
       ),
       child: TabBar(
         indicatorSize: TabBarIndicatorSize.tab,
         indicator: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: AppConstants.primaryThemeColor,
+          color: Theme.of(context).primaryColor,
         ),
         labelColor: Colors.white,
-        unselectedLabelColor: AppConstants.secondaryText,
+        unselectedLabelColor: Theme.of(context).textTheme.bodySmall?.color,
         labelStyle: const TextStyle(
           fontWeight: FontWeight.w700,
           fontSize: 13,
@@ -275,7 +281,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget _buildExploreTab() {
     return RefreshIndicator(
       onRefresh: _loadSeries,
-      color: AppConstants.primaryThemeColor,
+      color: Theme.of(context).primaryColor,
       child: CustomScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
@@ -308,11 +314,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
     return RefreshIndicator(
       onRefresh: _loadCommunityPosts,
-      color: AppConstants.primaryThemeColor,
+      color: Theme.of(context).primaryColor,
       child: _isLoadingCommunity
           ? Center(
               child: CircularProgressIndicator(
-                color: AppConstants.primaryThemeColor,
+                color: Theme.of(context).primaryColor,
               ),
             )
           : _communityError != null
@@ -322,7 +328,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     children: [
                       Icon(
                         Icons.error_outline_rounded,
-                        color: AppConstants.primaryThemeColor,
+                        color: Theme.of(context).primaryColor,
                         size: 36,
                       ),
                       const SizedBox(height: 10),
@@ -330,14 +336,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         _communityError!,
                         style: TextStyle(
                           fontSize: 14,
-                          color: AppConstants.secondaryText,
+                          color: Theme.of(context).textTheme.bodySmall?.color,
                         ),
                       ),
                       const SizedBox(height: 14),
                       ElevatedButton(
                         onPressed: _loadCommunityPosts,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppConstants.primaryThemeColor,
+                          backgroundColor: Theme.of(context).primaryColor,
                           foregroundColor: Colors.white,
                         ),
                         child: const Text('Retry'),
@@ -351,7 +357,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         'No community posts found.',
                         style: TextStyle(
                           fontSize: 14,
-                          color: AppConstants.secondaryText,
+                          color: Theme.of(context).textTheme.bodySmall?.color,
                         ),
                       ),
                     )
@@ -376,13 +382,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.local_fire_department_rounded,
-                size: 22,
-                color: AppConstants.primaryThemeColor,
+              Builder(
+                builder: (context) => IconButton(
+                  icon: Icon(Icons.menu, color: Theme.of(context).iconTheme.color),
+                  onPressed: () => Scaffold.of(context).openDrawer(),
+                ),
               ),
               const SizedBox(width: 7),
               Text(
@@ -390,68 +398,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: AppConstants.primaryText,
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
                 ),
               ),
             ],
           ),
-          const Spacer(),
-          IconButton(
-            onPressed: () {
-              _dismissKeyboard();
-              showModalBottomSheet(
-                context: context,
-                backgroundColor: AppConstants.cardSurface,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(22),
-                  ),
-                ),
-                builder: (context) {
-                  return SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ListTile(
-                            leading: Icon(
-                              Icons.home_outlined,
-                              color: AppConstants.primaryThemeColor,
-                            ),
-                            title: Text(
-                              'Home',
-                              style: TextStyle(
-                                color: AppConstants.primaryText,
-                              ),
-                            ),
-                            onTap: () => Navigator.pop(context),
-                          ),
-                          ListTile(
-                            leading: Icon(
-                              Icons.settings_outlined,
-                              color: AppConstants.primaryThemeColor,
-                            ),
-                            title: Text(
-                              'Settings',
-                              style: TextStyle(
-                                color: AppConstants.primaryText,
-                              ),
-                            ),
-                            onTap: () => Navigator.pop(context),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
-            icon: Icon(
-              Icons.menu_rounded,
-              color: AppConstants.primaryText,
-              size: 22,
-            ),
+          Icon(
+            Icons.local_fire_department_rounded,
+            size: 22,
+            color: Theme.of(context).primaryColor,
           ),
         ],
       ),
@@ -472,12 +427,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
         decoration: InputDecoration(
           hintText: 'Search software concepts...',
           hintStyle: TextStyle(
-            color: AppConstants.secondaryText,
+            color: Theme.of(context).textTheme.bodySmall?.color,
             fontSize: 13,
           ),
           prefixIcon: Icon(
             Icons.search_rounded,
-            color: AppConstants.secondaryText,
+            color: Theme.of(context).textTheme.bodySmall?.color,
             size: 20,
           ),
           suffixIcon: _searchQuery.isNotEmpty
@@ -488,13 +443,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   },
                   icon: Icon(
                     Icons.close_rounded,
-                    color: AppConstants.secondaryText,
+                    color: Theme.of(context).textTheme.bodySmall?.color,
                     size: 19,
                   ),
                 )
               : null,
           filled: true,
-          fillColor: AppConstants.cardSurface,
+          fillColor: Theme.of(context).colorScheme.surface,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(22),
             borderSide: BorderSide.none,
@@ -525,7 +480,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
-                    color: AppConstants.primaryText,
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
                   ),
                 ),
               ),
@@ -541,7 +496,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppConstants.primaryThemeColor,
+                    color: Theme.of(context).primaryColor,
                   ),
                 ),
               ),
@@ -560,14 +515,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 children: [
                   Positioned.fill(
                     child: Container(
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            Color(0xFFE8E4DC),
-                            Color(0xFFCFC8BA),
-                            Color(0xFF737373),
+                            Theme.of(context).primaryColor,
+                            Theme.of(context)
+                                .primaryColor
+                                .withValues(alpha: 0.75),
+                            Theme.of(context)
+                                .colorScheme
+                                .secondary
+                                .withValues(alpha: 0.5),
                           ],
                         ),
                       ),
@@ -608,7 +568,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: AppConstants.primaryThemeColor,
+                            color: Theme.of(context).primaryColor,
                             borderRadius: BorderRadius.circular(3),
                           ),
                           child: const Text(
@@ -646,14 +606,23 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         const SizedBox(height: 14),
                         ElevatedButton(
                           onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Starting System Design path...'),
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => PostDetailScreen(
+                                  post: SeriesPost(
+                                    id: 'sys-design-1',
+                                    seriesTitle: 'System Design',
+                                    postTitle: 'Introduction to Distributed Caching',
+                                    readTimeLabel: '5 min',
+                                    difficultyLabel: 'Intermediate',
+                                  ),
+                                ),
                               ),
                             );
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppConstants.primaryThemeColor,
+                            backgroundColor: Theme.of(context).primaryColor,
                             foregroundColor: Colors.white,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(
@@ -727,13 +696,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: selected
-                      ? AppConstants.primaryThemeColor.withValues(alpha: 0.12)
-                      : AppConstants.cardSurface,
+                      ? Theme.of(context).primaryColor.withValues(alpha: 0.12)
+                      : Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(22),
                   border: Border.all(
                     color: selected
-                        ? AppConstants.primaryThemeColor
-                        : AppConstants.secondaryColor.withValues(alpha: 0.08),
+                        ? Theme.of(context).primaryColor
+                        : Theme.of(context).dividerColor.withValues(alpha: 0.08),
                   ),
                 ),
                 child: Text(
@@ -742,8 +711,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: selected
-                        ? AppConstants.primaryThemeColor
-                        : AppConstants.primaryText,
+                        ? Theme.of(context).primaryColor
+                        : Theme.of(context).textTheme.bodyLarge?.color,
                   ),
                 ),
               ),
@@ -803,7 +772,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
-              color: AppConstants.primaryText,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
           ),
           const SizedBox(height: 5),
@@ -811,7 +780,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             'Follow a series and keep learning.',
             style: TextStyle(
               fontSize: 13,
-              color: AppConstants.secondaryText,
+              color: Theme.of(context).textTheme.bodySmall?.color,
             ),
           ),
           const SizedBox(height: 14),
@@ -835,11 +804,28 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget _buildSeriesCard(Series series) {
     final isFollowed = _followedSeries.contains(series.id);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PostDetailScreen(
+              post: SeriesPost(
+                id: series.id.toString(),
+                seriesTitle: series.title,
+                postTitle: 'Introduction to ${series.title}',
+                readTimeLabel: '5 min',
+                difficultyLabel: 'Intermediate',
+              ),
+            ),
+          ),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppConstants.cardSurface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
@@ -855,12 +841,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: AppConstants.primaryThemeColor.withValues(alpha: 0.12),
+              color: Theme.of(context).primaryColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(15),
             ),
             child: Icon(
               Icons.menu_book_rounded,
-              color: AppConstants.primaryThemeColor,
+              color: Theme.of(context).primaryColor,
               size: 25,
             ),
           ),
@@ -874,7 +860,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    color: AppConstants.primaryText,
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -884,7 +870,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppConstants.secondaryText,
+                    color: Theme.of(context).textTheme.bodySmall?.color,
                   ),
                 ),
                 const SizedBox(height: 7),
@@ -893,7 +879,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: AppConstants.secondaryText,
+                    color: Theme.of(context).textTheme.bodySmall?.color,
                   ),
                 ),
               ],
@@ -908,12 +894,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
             style: OutlinedButton.styleFrom(
               foregroundColor: isFollowed
                   ? Colors.white
-                  : AppConstants.primaryThemeColor,
+                  : Theme.of(context).primaryColor,
               backgroundColor: isFollowed
-                  ? AppConstants.primaryThemeColor
+                  ? Theme.of(context).primaryColor
                   : Colors.transparent,
               side: BorderSide(
-                color: AppConstants.primaryThemeColor,
+                color: Theme.of(context).primaryColor,
               ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -930,7 +916,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       strokeWidth: 2,
                       color: isFollowed
                           ? Colors.white
-                          : AppConstants.primaryThemeColor,
+                          : Theme.of(context).primaryColor,
                     ),
                   )
                 : Text(
@@ -943,6 +929,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -955,12 +942,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(30),
       decoration: BoxDecoration(
-        color: AppConstants.cardSurface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Center(
         child: CircularProgressIndicator(
-          color: AppConstants.primaryThemeColor,
+          color: Theme.of(context).primaryColor,
         ),
       ),
     );
@@ -975,14 +962,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppConstants.cardSurface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         children: [
           Icon(
             Icons.error_outline_rounded,
-            color: AppConstants.primaryThemeColor,
+            color: Theme.of(context).primaryColor,
             size: 32,
           ),
           const SizedBox(height: 10),
@@ -991,14 +978,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,
-              color: AppConstants.secondaryText,
+              color: Theme.of(context).textTheme.bodySmall?.color,
             ),
           ),
           const SizedBox(height: 12),
           ElevatedButton(
             onPressed: _loadSeries,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppConstants.primaryThemeColor,
+              backgroundColor: Theme.of(context).primaryColor,
               foregroundColor: Colors.white,
             ),
             child: const Text('Retry'),
@@ -1044,7 +1031,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   style: TextStyle(
                     fontSize: 21,
                     fontWeight: FontWeight.w800,
-                    color: AppConstants.primaryText,
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -1052,7 +1039,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   'See what others are learning and sharing.',
                   style: TextStyle(
                     fontSize: 13,
-                    color: AppConstants.secondaryText,
+                    color: Theme.of(context).textTheme.bodySmall?.color,
                   ),
                 ),
               ],
@@ -1060,7 +1047,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ),
           Icon(
             Icons.people_alt_outlined,
-            color: AppConstants.primaryThemeColor,
+            color: Theme.of(context).primaryColor,
           ),
         ],
       ),
@@ -1076,10 +1063,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
       margin: const EdgeInsets.fromLTRB(20, 6, 20, 10),
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: AppConstants.cardSurface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: AppConstants.secondaryColor.withValues(alpha: 0.12),
+          color: Theme.of(context).dividerColor.withValues(alpha: 0.12),
         ),
       ),
       child: Column(
@@ -1090,11 +1077,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
               CircleAvatar(
                 radius: 21,
                 backgroundColor:
-                    AppConstants.primaryThemeColor.withValues(alpha: 0.12),
+                    Theme.of(context).primaryColor.withValues(alpha: 0.12),
                 child: Text(
                   post.authorInitials,
                   style: TextStyle(
-                    color: AppConstants.primaryThemeColor,
+                    color: Theme.of(context).primaryColor,
                     fontWeight: FontWeight.w800,
                     fontSize: 12,
                   ),
@@ -1110,7 +1097,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
-                        color: AppConstants.primaryText,
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1118,7 +1105,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       post.time,
                       style: TextStyle(
                         fontSize: 11,
-                        color: AppConstants.secondaryText,
+                        color: Theme.of(context).textTheme.bodySmall?.color,
                       ),
                     ),
                   ],
@@ -1130,14 +1117,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     Icon(
                       Icons.repeat_rounded,
                       size: 16,
-                      color: AppConstants.secondaryText,
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       'Reposted',
                       style: TextStyle(
                         fontSize: 11,
-                        color: AppConstants.secondaryText,
+                        color: Theme.of(context).textTheme.bodySmall?.color,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1152,7 +1139,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               style: TextStyle(
                 fontSize: 14,
                 height: 1.45,
-                color: AppConstants.primaryText,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
               ),
             ),
           ],
@@ -1161,7 +1148,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppConstants.backgroundCanvas,
+              color: Theme.of(context).scaffoldBackgroundColor,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Column(
@@ -1172,7 +1159,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: AppConstants.primaryText,
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
                   ),
                 ),
                 if (post.originalText.isNotEmpty) ...[
@@ -1184,7 +1171,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.4,
-                      color: AppConstants.secondaryText,
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                   ),
                 ],
@@ -1195,21 +1182,64 @@ class _ExploreScreenState extends State<ExploreScreen> {
           Row(
             children: [
               _buildPostAction(
-                icon: Icons.favorite_border_rounded,
-                label: '${post.likes}',
-                onTap: () {},
+                icon: _likedPosts.contains(post.id) ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                label: '${post.likes + (_likedPosts.contains(post.id) ? 1 : 0)}',
+                onTap: () {
+                  setState(() {
+                    if (_likedPosts.contains(post.id)) {
+                      _likedPosts.remove(post.id);
+                    } else {
+                      _likedPosts.add(post.id);
+                    }
+                  });
+                },
               ),
               const SizedBox(width: 18),
               _buildPostAction(
                 icon: Icons.chat_bubble_outline_rounded,
                 label: 'Comment',
-                onTap: () {},
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Join the discussion on "${post.originalTitle}" — opening the original post.',
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                      backgroundColor: Theme.of(context).primaryColor,
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(width: 18),
+              _buildPostAction(
+                icon: Icons.repeat_rounded,
+                label: 'Repost',
+                onTap: () => _showRepostDialog(post),
               ),
               const Spacer(),
               _buildPostAction(
-                icon: Icons.repeat_rounded,
-                label: '${post.reposts}',
-                onTap: () => _showRepostDialog(post),
+                icon: _bookmarkedPosts.contains(post.id) ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                label: 'Save',
+                onTap: () {
+                  setState(() {
+                    if (_bookmarkedPosts.contains(post.id)) {
+                      _bookmarkedPosts.remove(post.id);
+                    } else {
+                      _bookmarkedPosts.add(post.id);
+                    }
+                  });
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        _bookmarkedPosts.contains(post.id) ? 'Post saved to bookmarks.' : 'Post removed from bookmarks.',
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                      backgroundColor: Theme.of(context).primaryColor,
+                      duration: const Duration(seconds: 1),
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -1240,14 +1270,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
             Icon(
               icon,
               size: 18,
-              color: AppConstants.secondaryText,
+              color: Theme.of(context).textTheme.bodySmall?.color,
             ),
             const SizedBox(width: 5),
             Text(
               label,
               style: TextStyle(
                 fontSize: 11,
-                color: AppConstants.secondaryText,
+                color: Theme.of(context).textTheme.bodySmall?.color,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -1271,7 +1301,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: AppConstants.cardSurface,
+              backgroundColor: Theme.of(context).colorScheme.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
@@ -1279,7 +1309,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 'Repost',
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
-                  color: AppConstants.primaryText,
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
                 ),
               ),
               content: Column(
@@ -1291,7 +1321,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppConstants.primaryThemeColor,
+                      color: Theme.of(context).primaryColor,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -1299,7 +1329,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     'Add a comment to your repost (optional)',
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppConstants.secondaryText,
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -1310,7 +1340,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     decoration: InputDecoration(
                       hintText: 'Write something...',
                       filled: true,
-                      fillColor: AppConstants.backgroundCanvas,
+                      fillColor: Theme.of(context).scaffoldBackgroundColor,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide.none,
@@ -1327,7 +1357,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   child: Text(
                     'Cancel',
                     style: TextStyle(
-                      color: AppConstants.secondaryText,
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                   ),
                 ),
@@ -1383,7 +1413,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           }
                         },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppConstants.primaryThemeColor,
+                    backgroundColor: Theme.of(context).primaryColor,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -1417,7 +1447,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppConstants.cardSurface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Center(
@@ -1425,7 +1455,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           message,
           style: TextStyle(
             fontSize: 13,
-            color: AppConstants.secondaryText,
+            color: Theme.of(context).textTheme.bodySmall?.color,
           ),
         ),
       ),

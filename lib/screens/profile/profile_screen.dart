@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import '../../models/user.dart';
 import '../../services/auth_service.dart';
-import '../../utils/constants.dart';
 import 'favorite_topics_screen.dart';
 import 'download_offline_screen.dart';
 import 'account_settings_screen.dart';
 import '../../services/feed_service.dart';
+import '../../widgets/app_drawer.dart';
+import '../../features/home/models/progress_stats.dart';
+import '../../features/home/screens/post_detail_screen.dart';
+
+import 'package:provider/provider.dart';
+import '../../core/theme/theme_provider.dart';
+import 'avatar_picker.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -15,7 +21,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  bool _isWarmLightTheme = true;
   User? _currentUser;
   bool _isLoadingUser = true;
 
@@ -59,34 +64,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: AppConstants.cardSurface,
+          backgroundColor: Theme.of(context).cardColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          title: const Text(
+          title: Text(
             'Logout',
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: AppConstants.primaryText,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
           ),
-          content: const Text(
+          content: Text(
             'Are you sure you want to log out?',
-            style: TextStyle(color: AppConstants.secondaryText),
+            style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text(
+              child: Text(
                 'Cancel',
-                style: TextStyle(color: AppConstants.secondaryColor),
+                style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
               ),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(context, true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFBA1A1A),
-                foregroundColor: Colors.white,
+                backgroundColor: Theme.of(context).colorScheme.error,
+                foregroundColor: Theme.of(context).colorScheme.onError,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -143,28 +148,52 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  String _avatarUrl = 'https://api.dicebear.com/7.x/bottts/png?seed=Hacker';
+
+  void _showAvatarPicker() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => AvatarPickerBottomSheet(
+        currentAvatarUrl: _avatarUrl,
+        onAvatarSelected: (url) {
+          setState(() {
+            _avatarUrl = url;
+          });
+          // Note: In a real app, you would save this to the backend/SharedPreferences here.
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
     return Scaffold(
-      backgroundColor: AppConstants.backgroundCanvas,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      drawer: const AppDrawer(),
       appBar: AppBar(
-        backgroundColor: AppConstants.backgroundCanvas,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.menu, color: AppConstants.primaryThemeColor),
-          onPressed: () {},
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: Icon(Icons.menu, color: Theme.of(context).iconTheme.color),
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          ),
         ),
-        title: const Text(
+        title: Text(
           'DDoS',
           style: TextStyle(
-            color: AppConstants.primaryThemeColor,
+            color: Theme.of(context).primaryColor,
             fontWeight: FontWeight.bold,
             fontSize: 22,
           ),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.local_fire_department_outlined, color: AppConstants.primaryThemeColor),
+            icon: Icon(Icons.local_fire_department_outlined, color: Theme.of(context).primaryColor),
             onPressed: () {},
           ),
         ],
@@ -177,47 +206,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Center(
               child: Column(
                 children: [
-                  Stack(
-                    alignment: Alignment.bottomRight,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            colors: [
-                              AppConstants.primaryThemeColor,
-                              Color(0xFFDBC2B0),
-                            ],
-                            begin: Alignment.bottomLeft,
-                            end: Alignment.topRight,
-                          ),
-                        ),
-                        child: CircleAvatar(
-                          radius: 56,
-                          backgroundColor: AppConstants.backgroundCanvas,
-                          child: CircleAvatar(
-                            radius: 53,
-                            backgroundImage: const NetworkImage(
-                              'https://lh3.googleusercontent.com/aida-public/AB6AXuCPrLUs5u0KMfYocr41nCLBAoFtdm5Ye7gGuM76ZLbJ6DXn8hiYtcVNK_vcojDeK6cOjU_c1vynmDADBj3yB1x0tNqmu3S1EyPWeRkAdX-VqGiQr0k2eV_G5pWEnmZN6tCBR3XFeH_HOFpLfbyRj1dY4X5KGlmNI8oPtqUDZHNszty5aeiJ4uJANwFeziBzti6Yl4mUz1qCR3QgR7Kbw_dalvjwAU6iTJLgZ_bQhZ7doYsTbmOusA',
+                  GestureDetector(
+                    onTap: _showAvatarPicker,
+                    child: Stack(
+                      alignment: Alignment.bottomRight,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              colors: [
+                                Theme.of(context).primaryColor,
+                                Theme.of(context).colorScheme.secondary,
+                              ],
+                              begin: Alignment.bottomLeft,
+                              end: Alignment.topRight,
                             ),
-                            child: null,
+                          ),
+                          child: CircleAvatar(
+                            radius: 56,
+                            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                            child: CircleAvatar(
+                              radius: 53,
+                              backgroundImage: NetworkImage(_avatarUrl),
+                              child: null,
+                            ),
                           ),
                         ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: const BoxDecoration(
-                          color: AppConstants.primaryThemeColor,
-                          shape: BoxShape.circle,
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).primaryColor,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.edit,
+                            color: Theme.of(context).colorScheme.onPrimary,
+                            size: 16,
+                          ),
                         ),
-                        child: const Icon(
-                          Icons.verified,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -226,26 +256,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         : (_currentUser?.name.isNotEmpty == true
                             ? _currentUser!.name
                             : 'Learner'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.bold,
-                      color: AppConstants.primaryText,
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4F3F2),
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
+                      children: [
                         Icon(
                           Icons.calendar_today_outlined,
                           size: 14,
-                          color: AppConstants.secondaryColor,
+                          color: Theme.of(context).textTheme.bodySmall?.color,
                         ),
                         SizedBox(width: 6),
                         Text(
@@ -253,7 +283,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: AppConstants.secondaryColor,
+                            color: Theme.of(context).textTheme.bodySmall?.color,
                           ),
                         ),
                       ],
@@ -272,14 +302,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: AppConstants.cardSurface,
+                      color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: Colors.grey.shade200,
+                        color: Theme.of(context).dividerColor,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0x0F8D4B00),
+                          color: Theme.of(context).colorScheme.shadow
+                              .withValues(alpha: 0.12),
                           blurRadius: 20,
                           offset: const Offset(0, 8),
                         ),
@@ -288,22 +319,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           'DAILY STREAK',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 1.1,
-                            color: AppConstants.secondaryColor,
+                            color: Theme.of(context).textTheme.bodySmall?.color,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
+                          children: [
                             Icon(
                               Icons.bolt,
-                              color: AppConstants.primaryThemeColor,
+                              color: Theme.of(context).primaryColor,
                               size: 26,
                             ),
                             SizedBox(width: 4),
@@ -312,7 +343,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
-                                color: AppConstants.primaryText,
+                                color: Theme.of(context).textTheme.bodyLarge?.color,
                               ),
                             ),
                           ],
@@ -328,14 +359,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: AppConstants.cardSurface,
+                      color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: Colors.grey.shade200,
+                        color: Theme.of(context).dividerColor,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0x0F8D4B00),
+                          color: Theme.of(context).colorScheme.shadow
+                              .withValues(alpha: 0.12),
                           blurRadius: 20,
                           offset: const Offset(0, 8),
                         ),
@@ -344,22 +376,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           'TOTAL POINTS',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 1.1,
-                            color: AppConstants.secondaryColor,
+                            color: Theme.of(context).textTheme.bodySmall?.color,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
+                          children: [
                             Icon(
                               Icons.analytics_outlined,
-                              color: AppConstants.primaryThemeColor,
+                              color: Theme.of(context).primaryColor,
                               size: 24,
                             ),
                             SizedBox(width: 6),
@@ -368,7 +400,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
-                                color: AppConstants.primaryText,
+                                color: Theme.of(context).textTheme.bodyLarge?.color,
                               ),
                             ),
                           ],
@@ -388,26 +420,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Streak Badges',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: AppConstants.primaryText,
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
                       ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppConstants.primaryColor.withValues(alpha: 0.1),
+                        color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         '${_streakBadges.where((b) => b['unlocked'] == true).length} Earned',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: AppConstants.primaryThemeColor,
+                          color: Theme.of(context).primaryColor,
                         ),
                       ),
                     ),
@@ -427,16 +459,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         width: 130,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppConstants.cardSurface,
+                          color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: Colors.grey.shade200,
+                            color: Theme.of(context).dividerColor,
                           ),
-                          boxShadow: const [
+                          boxShadow: [
                             BoxShadow(
-                              color: Color(0x0F8D4B00),
+                              color: Theme.of(context).colorScheme.shadow
+                                  .withValues(alpha: 0.12),
                               blurRadius: 16,
-                              offset: Offset(0, 4),
+                              offset: const Offset(0, 4),
                             ),
                           ],
                         ),
@@ -459,10 +492,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               badge['name'] as String,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: AppConstants.primaryText,
+                                color: Theme.of(context).textTheme.bodyLarge?.color,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -470,9 +503,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               badge['subtitle'] as String,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
-                                color: AppConstants.secondaryColor,
+                                color: Theme.of(context).textTheme.bodySmall?.color,
                               ),
                             ),
                           ],
@@ -492,12 +525,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Saved Posts',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: AppConstants.primaryText,
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
                       ),
                     ),
                     TextButton(
@@ -509,12 +542,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         );
                       },
-                      child: const Text(
+                      child: Text(
                         'See All',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
-                          color: AppConstants.primaryThemeColor,
+                          color: Theme.of(context).primaryColor,
                         ),
                       ),
                     ),
@@ -524,29 +557,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 if (_savedPostsLoading)
                   const Center(child: CircularProgressIndicator())
                 else if (_savedPosts.isEmpty)
-                  const Text(
+                  Text(
                     'No saved posts yet.',
-                    style: TextStyle(color: AppConstants.secondaryColor),
+                    style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color),
                   )
                 else
                   Column(
                     children: List.generate(_savedPosts.length, (index) {
                     final post = _savedPosts[index];
                     final bool isSaved = post['isSaved'] as bool;
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppConstants.cardSurface,
+                    return GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => PostDetailScreen(
+                              post: SeriesPost(
+                                id: post['id'] as String,
+                                seriesTitle: post['tag'] as String,
+                                postTitle: post['title'] as String,
+                                readTimeLabel: post['readTime'] as String,
+                                difficultyLabel: 'Curated',
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: Colors.grey.shade200,
+                          color: Theme.of(context).dividerColor,
                         ),
-                        boxShadow: const [
+                        boxShadow: [
                           BoxShadow(
-                            color: Color(0x0F8D4B00),
+                            color: Theme.of(context).colorScheme.shadow
+                                .withValues(alpha: 0.12),
                             blurRadius: 16,
-                            offset: Offset(0, 4),
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
@@ -562,30 +613,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                       decoration: BoxDecoration(
-                                        color: AppConstants.primaryThemeColor.withValues(alpha: 0.1),
+                                        color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: Text(
                                         post['tag'] as String,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.bold,
-                                          color: AppConstants.primaryThemeColor,
+                                          color: Theme.of(context).primaryColor,
                                         ),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
-                                    const Icon(
+                                    Icon(
                                       Icons.access_time,
                                       size: 12,
-                                      color: AppConstants.secondaryColor,
+                                      color: Theme.of(context).textTheme.bodySmall?.color,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
                                       post['readTime'] as String,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
-                                        color: AppConstants.secondaryColor,
+                                        color: Theme.of(context).textTheme.bodySmall?.color,
                                       ),
                                     ),
                                   ],
@@ -595,10 +646,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   post['title'] as String,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: AppConstants.primaryText,
+                                    color: Theme.of(context).textTheme.bodyLarge?.color,
                                     height: 1.3,
                                   ),
                                 ),
@@ -610,7 +661,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             constraints: const BoxConstraints(),
                             icon: Icon(
                               isSaved ? Icons.bookmark : Icons.bookmark_border,
-                              color: isSaved ? AppConstants.primaryThemeColor : AppConstants.secondaryColor,
+                              color: isSaved ? Theme.of(context).primaryColor : Theme.of(context).textTheme.bodySmall?.color,
                               size: 22,
                             ),
                             onPressed: () {
@@ -621,29 +672,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ],
                       ),
-                    );
+                    ));
                     }),
                   ),
               ],
             ),
             const SizedBox(height: 24),
 
-            // Settings Section Card
-            Container(
-              decoration: BoxDecoration(
-                color: AppConstants.cardSurface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Colors.grey.shade200,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0x0F8D4B00),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
+            Material(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(16),
+              clipBehavior: Clip.antiAlias,
+              elevation: 8,
+              shadowColor: Colors.black45,
               child: Column(
                 children: [
                   // Favorite Topics
@@ -652,26 +693,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     leading: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE9E8E7),
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.star_outline,
-                        color: AppConstants.primaryThemeColor,
+                        color: Theme.of(context).primaryColor,
                         size: 22,
                       ),
                     ),
-                    title: const Text(
+                    title: Text(
                       'Favorite Topics',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: AppConstants.primaryText,
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
                       ),
                     ),
-                    trailing: const Icon(
+                    trailing: Icon(
                       Icons.chevron_right,
-                      color: Color(0xFFDBC2B0),
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                     onTap: () {
                       Navigator.push(
@@ -682,7 +723,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       );
                     },
                   ),
-                  Divider(height: 1, indent: 20, endIndent: 20, color: Colors.grey.shade200),
+                  Divider(height: 1, indent: 20, endIndent: 20, color: Theme.of(context).dividerColor),
 
                   // Download for Offline
                   ListTile(
@@ -690,26 +731,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     leading: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE9E8E7),
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.download_for_offline_outlined,
-                        color: AppConstants.primaryThemeColor,
+                        color: Theme.of(context).primaryColor,
                         size: 22,
                       ),
                     ),
-                    title: const Text(
+                    title: Text(
                       'Download for Offline',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: AppConstants.primaryText,
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
                       ),
                     ),
-                    trailing: const Icon(
+                    trailing: Icon(
                       Icons.chevron_right,
-                      color: Color(0xFFDBC2B0),
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                     onTap: () {
                       Navigator.push(
@@ -720,7 +761,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       );
                     },
                   ),
-                  Divider(height: 1, indent: 20, endIndent: 20, color: Colors.grey.shade200),
+                  Divider(height: 1, indent: 20, endIndent: 20, color: Theme.of(context).dividerColor),
 
                   // Theme Toggle Switch
                   ListTile(
@@ -728,41 +769,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     leading: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE9E8E7),
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.light_mode_outlined,
-                        color: AppConstants.primaryThemeColor,
+                        color: Theme.of(context).primaryColor,
                         size: 22,
                       ),
                     ),
-                    title: const Text(
+                    title: Text(
                       'Theme',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: AppConstants.primaryText,
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
                       ),
                     ),
-                    subtitle: const Text(
-                      'Warm Light',
+                    subtitle: Text(
+                      themeProvider.themeMode.name,
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppConstants.secondaryColor,
+                        color: Theme.of(context).textTheme.bodySmall?.color,
                       ),
                     ),
                     trailing: Switch(
-                      value: _isWarmLightTheme,
-                      activeTrackColor: AppConstants.primaryThemeColor,
+                      value: themeProvider.themeMode == AppThemeMode.warmCyberSlate,
+                      activeTrackColor: Theme.of(context).primaryColor,
                       onChanged: (val) {
-                        setState(() {
-                          _isWarmLightTheme = val;
-                        });
+                        themeProvider.toggleTheme();
                       },
                     ),
                   ),
-                  Divider(height: 1, indent: 20, endIndent: 20, color: Colors.grey.shade200),
+                  Divider(height: 1, indent: 20, endIndent: 20, color: Theme.of(context).dividerColor),
 
                   // Account Settings
                   ListTile(
@@ -770,26 +809,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     leading: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE9E8E7),
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.settings_outlined,
-                        color: AppConstants.primaryThemeColor,
+                        color: Theme.of(context).primaryColor,
                         size: 22,
                       ),
                     ),
-                    title: const Text(
+                    title: Text(
                       'Account Settings',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: AppConstants.primaryText,
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
                       ),
                     ),
-                    trailing: const Icon(
+                    trailing: Icon(
                       Icons.chevron_right,
-                      color: Color(0xFFDBC2B0),
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                     onTap: () {
                       Navigator.push(
@@ -813,18 +852,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   side: BorderSide(
-                    color: const Color(0xFFBA1A1A).withValues(alpha: 0.3),
+                    color: Theme.of(context).colorScheme.error.withValues(
+                      alpha: 0.4,
+                    ),
                     width: 1.5,
                   ),
-                  backgroundColor: AppConstants.cardSurface,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   'Log Out',
                   style: TextStyle(
-                    color: Color(0xFFBA1A1A),
+                    color: Theme.of(context).colorScheme.error,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -834,12 +875,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 16),
 
             // App Version Caption
-            const Center(
+            Center(
               child: Text(
                 'Version 2.4.0 (Build 892)',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Color(0xFFDBC2B0),
+                  color: Theme.of(context).textTheme.bodySmall?.color,
                 ),
               ),
             ),

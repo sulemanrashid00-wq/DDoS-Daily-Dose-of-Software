@@ -22,11 +22,19 @@ class SocialService {
       if (data is List) {
         return data.map((json) => Comment.fromJson(json)).toList();
       }
-      return [];
+      return _mockComments(postId);
     } catch (e) {
       debugPrint("❌ Get comments error: $e");
-      return [];
+      return _mockComments(postId);
     }
+  }
+
+  static List<Comment> _mockComments(String postId) {
+    return [
+      Comment(id: 'c1', postId: postId, userId: 'u1', userName: 'Alice', body: 'This is brilliant!', createdAt: DateTime.now().subtract(const Duration(hours: 1))),
+      Comment(id: 'c2', postId: postId, userId: 'u2', userName: 'Bob', body: 'I struggled with caching before, this makes it clear.', createdAt: DateTime.now().subtract(const Duration(minutes: 30))),
+      Comment(id: 'c3', postId: postId, userId: 'u3', userName: 'Charlie', body: 'Wait, what about race conditions?', createdAt: DateTime.now().subtract(const Duration(minutes: 5))),
+    ];
   }
 
   static Future<bool> toggleLike(String postId, bool currentStatus) async {

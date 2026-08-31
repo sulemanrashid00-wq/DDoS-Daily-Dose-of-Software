@@ -10,7 +10,7 @@ class NewsletterSection extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.accentPeach.withValues(alpha: 0.5),
+        color: Theme.of(context).primaryColor.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -18,13 +18,13 @@ class NewsletterSection extends StatelessWidget {
           Container(
             width: 48,
             height: 48,
-            decoration: const BoxDecoration(
-              color: AppColors.cardBackground,
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.mail_outline,
-              color: AppColors.primaryOrange,
+              color: Theme.of(context).primaryColor,
               size: 22,
             ),
           ),
@@ -43,7 +43,7 @@ class NewsletterSection extends StatelessWidget {
           const SizedBox(height: 18),
           Container(
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(12),
             ),
             child: const TextField(
@@ -64,8 +64,8 @@ class NewsletterSection extends StatelessWidget {
             child: ElevatedButton(
               onPressed: () {},
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryOrangeDark,
-                foregroundColor: Colors.white,
+                backgroundColor: Theme.of(context).primaryColor,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
